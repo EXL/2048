@@ -1,6 +1,6 @@
 Package: ru.exlmoto.2048
 Name: 2048
-Version: 1.0.0
+Version: 1.0.1
 Architecture: iphoneos-arm
 Description: Classic 2048 puzzle game ported to iOS 6 (armv7+armv7s) with UIKit and CoreGraphics, based on EXL/2048.
 Homepage: https://github.com/EXL/2048

@@ -3,7 +3,53 @@
 NSString *const kDefaultsSoundMutedKey       = @"EXL2048_SoundMuted";
 NSString *const kDefaultsVibrationEnabledKey = @"EXL2048_VibrationEnabled";
 
+static BOOL sSettingsInitialized = NO;
+static BOOL sSoundMuted          = NO;
+static BOOL sVibrationEnabled    = YES;
+
 @implementation SettingsViewController
+
++ (void)registerDefaultSettings {
+	NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
+	[defaults registerDefaults:[NSDictionary dictionaryWithObjectsAndKeys:
+		[NSNumber numberWithBool:NO],  kDefaultsSoundMutedKey,
+		[NSNumber numberWithBool:YES], kDefaultsVibrationEnabledKey,
+		nil]];
+
+	if (!sSettingsInitialized) {
+		id muteObj = [defaults objectForKey:kDefaultsSoundMutedKey];
+		id vibeObj = [defaults objectForKey:kDefaultsVibrationEnabledKey];
+		sSoundMuted = muteObj ? [muteObj boolValue] : NO;
+		sVibrationEnabled = vibeObj ? [vibeObj boolValue] : YES;
+		sSettingsInitialized = YES;
+	}
+}
+
++ (BOOL)isSoundMuted {
+	[self registerDefaultSettings];
+	return sSoundMuted;
+}
+
++ (BOOL)isVibrationEnabled {
+	[self registerDefaultSettings];
+	return sVibrationEnabled;
+}
+
++ (void)setSoundMuted:(BOOL)muted {
+	[self registerDefaultSettings];
+	sSoundMuted = muted;
+	NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
+	[defaults setBool:muted forKey:kDefaultsSoundMutedKey];
+	[defaults synchronize];
+}
+
++ (void)setVibrationEnabled:(BOOL)enabled {
+	[self registerDefaultSettings];
+	sVibrationEnabled = enabled;
+	NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
+	[defaults setBool:enabled forKey:kDefaultsVibrationEnabledKey];
+	[defaults synchronize];
+}
 
 - (id)init {
 	self = [super initWithStyle:UITableViewStyleGrouped];
@@ -16,31 +62,43 @@ NSString *const kDefaultsVibrationEnabledKey = @"EXL2048_VibrationEnabled";
 - (void)viewDidLoad {
 	[super viewDidLoad];
 
-	NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
+	[SettingsViewController registerDefaultSettings];
 
-	_muteSwitch = [[UISwitch alloc] initWithFrame:CGRectZero];
-	_muteSwitch.on = [defaults boolForKey:kDefaultsSoundMutedKey];
+	_muteSwitch = [[UISwitch alloc] init];
+	_muteSwitch.on = [SettingsViewController isSoundMuted];
 	[_muteSwitch addTarget:self
 					action:@selector(muteSwitchChanged:)
 		  forControlEvents:UIControlEventValueChanged];
 
-	_vibrationSwitch = [[UISwitch alloc] initWithFrame:CGRectZero];
-	_vibrationSwitch.on = [defaults boolForKey:kDefaultsVibrationEnabledKey];
+	_vibrationSwitch = [[UISwitch alloc] init];
+	_vibrationSwitch.on = [SettingsViewController isVibrationEnabled];
 	[_vibrationSwitch addTarget:self
 						 action:@selector(vibrationSwitchChanged:)
 			   forControlEvents:UIControlEventValueChanged];
 }
 
+- (void)viewWillAppear:(BOOL)animated {
+	[super viewWillAppear:animated];
+	_muteSwitch.on = [SettingsViewController isSoundMuted];
+	_vibrationSwitch.on = [SettingsViewController isVibrationEnabled];
+}
+
+- (void)viewWillDisappear:(BOOL)animated {
+	[super viewWillDisappear:animated];
+	if (_muteSwitch) {
+		[SettingsViewController setSoundMuted:_muteSwitch.on];
+	}
+	if (_vibrationSwitch) {
+		[SettingsViewController setVibrationEnabled:_vibrationSwitch.on];
+	}
+}
+
 - (void)muteSwitchChanged:(UISwitch *)sender {
-	NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
-	[defaults setBool:sender.on forKey:kDefaultsSoundMutedKey];
-	[defaults synchronize];
+	[SettingsViewController setSoundMuted:sender.on];
 }
 
 - (void)vibrationSwitchChanged:(UISwitch *)sender {
-	NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
-	[defaults setBool:sender.on forKey:kDefaultsVibrationEnabledKey];
-	[defaults synchronize];
+	[SettingsViewController setVibrationEnabled:sender.on];
 }
 
 - (NSInteger)numberOfSectionsInTableView:(UITableView *)tableView {
