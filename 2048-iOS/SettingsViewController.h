@@ -8,4 +8,11 @@ extern NSString *const kDefaultsVibrationEnabledKey;
 	UISwitch *_vibrationSwitch;
 }
 
++ (void)registerDefaultSettings;
++ (BOOL)isSoundMuted;
++ (BOOL)isVibrationEnabled;
++ (void)setSoundMuted:(BOOL)muted;
++ (void)setVibrationEnabled:(BOOL)enabled;
+
 @end
+

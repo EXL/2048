@@ -69,11 +69,7 @@ enum {
 
 	self.title = @"2048";
 
-	NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
-	[defaults registerDefaults:[NSDictionary dictionaryWithObjectsAndKeys:
-		[NSNumber numberWithBool:NO],  kDefaultsSoundMutedKey,
-		[NSNumber numberWithBool:YES], kDefaultsVibrationEnabledKey,
-		nil]];
+	[SettingsViewController registerDefaultSettings];
 
 	UIBarButtonItem *newBtn = [[UIBarButtonItem alloc]
 		initWithTitle:@"New"
@@ -144,11 +140,10 @@ enum {
 }
 
 - (void)playMoveFeedback:(BOOL)mergedOrEnded {
-	NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
-	if (![defaults boolForKey:kDefaultsSoundMutedKey]) {
+	if (![SettingsViewController isSoundMuted]) {
 		AudioServicesPlaySystemSound(1104);
 	}
-	if (mergedOrEnded && [defaults boolForKey:kDefaultsVibrationEnabledKey]) {
+	if (mergedOrEnded && [SettingsViewController isVibrationEnabled]) {
 		AudioServicesPlaySystemSound(kSystemSoundID_Vibrate);
 	}
 }
